@@ -1,0 +1,81 @@
+name: Kiraiva Compose verification
+
+on:
+  push:
+    branches: [verify/docker-compose-m5]
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and start from a fresh checkout
+        run: |
+          test ! -e .env
+          test ! -e data/kiraiva.db
+          docker compose up --build -d
+          docker compose ps
+
+      - name: Verify Nginx, extraction, and restart persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=http://localhost:3000
+          api=$base/api/v1
+          ready() {
+            curl -fsS --retry 40 --retry-all-errors --retry-delay 1 --max-time 3 "$api/health" |
+              jq -e '.status == "ok" and .extraction_mode == "local_rule_engine"'
+          }
+          ready
+          curl -fsS "$base/" > "$RUNNER_TEMP/kiraiva-home.html"
+          grep -q '<title>Kiraiva</title>' "$RUNNER_TEMP/kiraiva-home.html"
+          asset=$(sed -n 's/.*src="\([^"]*\.js\)".*/\1/p' "$RUNNER_TEMP/kiraiva-home.html")
+          test -n "$asset"
+          curl -fsS "$base$asset" > /dev/null
+          curl -fsS "$base/spa-verification" > "$RUNNER_TEMP/kiraiva-spa.html"
+          cmp "$RUNNER_TEMP/kiraiva-home.html" "$RUNNER_TEMP/kiraiva-spa.html"
+
+          curl -fsS "$api/notes" | jq -e 'length == 8'
+          cat > "$RUNNER_TEMP/note.json" <<'JSON'
+          {"client_note_id":"compose-restart-test","language":"hinglish","transcript":"Aaj 5 log Maggi maangne aaye, stock khatam tha. Kal Soma didi ko 2 litre doodh chahiye."}
+          JSON
+          curl -fsS -H 'Content-Type: application/json' -d @"$RUNNER_TEMP/note.json" "$api/notes/extract" |
+            tee "$RUNNER_TEMP/extracted.json" |
+            jq -e '.extraction_mode == "local_rule_engine" and (.intents | length == 2) and .intents[0].customer_count == 5 and .intents[0].requested_quantity == null and .intents[1].quantity == 2'
+          jq '{client_note_id, transcript, language, intents}' "$RUNNER_TEMP/extracted.json" > "$RUNNER_TEMP/commit.json"
+          for attempt in 1 2; do
+            curl -fsS -H 'Content-Type: application/json' -d @"$RUNNER_TEMP/commit.json" "$api/notes/commit" |
+              jq -e '.shadow_shelf[0].customer_count == 17 and .promises[0].product_name == "Milk"'
+          done
+          curl -fsS "$api/notes" | jq -e 'length == 9'
+          curl -fsS -X POST "$api/restock/confirm-sent" |
+            jq -e '.confirmed_count == 1 and .items[0].order_status == "sent_confirmed" and .items[0].sent_at != null'
+
+          for path in notes shadow-shelf promises restock; do
+            curl -fsS "$api/$path" | jq -S . > "$RUNNER_TEMP/before-$path.json"
+          done
+          test -s data/kiraiva.db
+          docker compose restart
+          ready
+          for path in notes shadow-shelf promises restock; do
+            curl -fsS "$api/$path" | jq -S . > "$RUNNER_TEMP/after-$path.json"
+            cmp "$RUNNER_TEMP/before-$path.json" "$RUNNER_TEMP/after-$path.json"
+            echo "Verified persistence for $path"
+          done
+          docker compose ps
+          test -z "$(git status --porcelain)"
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop test containers
+        if: always()
+        run: docker compose down
