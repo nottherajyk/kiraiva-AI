@@ -132,7 +132,7 @@ export function MicModal({ language, input, autoFocus, busy, error, onAnalyze, o
             </select>
           </label>
           <label>{t.transcript}
-            <textarea autoFocus={autoFocus} value={transcript} maxLength={6000} rows={4} required
+            <textarea data-dialog-autofocus={autoFocus ? '' : undefined} value={transcript} maxLength={6000} rows={4} required
               placeholder={t.transcriptPlaceholder} readOnly={listening || busy}
               onChange={event => setTranscript(event.target.value)} />
           </label>

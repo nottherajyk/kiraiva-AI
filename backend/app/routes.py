@@ -1,5 +1,5 @@
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -186,7 +186,13 @@ def dashboard(request: Request):
 
 @router.post("/notes/extract")
 def extract_note(note: ExtractNote, request: Request):
-    return extract(note, request.app.state.settings)
+    settings = request.app.state.settings
+    with connect(settings.database_path) as db:
+        saved = db.execute(
+            "SELECT created_at FROM voice_notes WHERE client_note_id = ?", (note.client_note_id,),
+        ).fetchone()
+    original_time = datetime.fromisoformat(saved["created_at"]) if saved else None
+    return extract(note, settings, now=original_time)
 
 
 @router.post("/notes/commit")

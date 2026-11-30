@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { copy } from '../i18n/strings'
@@ -16,9 +16,10 @@ export function Modal({ title, language, onClose, children, busy }: ModalProps) 
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current
     element?.showModal()
+    element?.querySelector<HTMLElement>('[data-dialog-autofocus]')?.focus()
     return () => element?.close()
   }, [])
 

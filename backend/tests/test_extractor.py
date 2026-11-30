@@ -144,6 +144,18 @@ def test_atomic_commit_idempotency_and_restart(settings):
         assert len(restarted.get("/api/v1/notes").json()) == 8
 
 
+def test_history_extraction_keeps_the_original_date_context(settings, monkeypatch):
+    note_time = datetime(2026, 11, 30, 12, tzinfo=settings.timezone)
+    monkeypatch.setattr(Settings, "now", lambda _: note_time)
+    with TestClient(create_app(settings)) as client:
+        payload = extract_payload(client)
+        assert client.post("/api/v1/notes/commit", json=payload).status_code == 200
+        note_time = datetime(2026, 12, 2, 12, tzinfo=settings.timezone)
+        rerun = extract_payload(client)
+    assert rerun["intents"][0]["occurred_on"] == "2026-11-30"
+    assert rerun["intents"][1]["due_date"] == "2026-12-01"
+
+
 def test_edit_delete_restock_cycle_and_order(settings):
     with TestClient(create_app(settings)) as client:
         payload = extract_payload(client)

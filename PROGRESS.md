@@ -8,7 +8,7 @@
 
 ## Next Exact Step
 
-Write the runbook and demo script, then verify browser flows and SQLite persistence using Compose or the closest available local runtime.
+On a Docker-enabled host, run `docker compose up --build -d`, save a test note, run `docker compose restart`, and verify that the note and its linked records persist before checking off M5.
 
 ## Milestone notes
 
@@ -35,3 +35,10 @@ Initial workspace inspection found no files, Git metadata, or Docker command on 
 
 - Created `pages/{ShadowShelfPage,PromisesPage,RestockPage,HistoryPage}.tsx` and `components/WhatsAppModal.tsx` under `frontend/src/`. Wired navigation, history edits, shared refresh state, styles, and localized labels in the app shell.
 - Verified `cd frontend; npm run build`. Order generation checks the selected quantities and units. Opening a WhatsApp draft requires an explicit click and sending confirmation is a separate record update.
+
+### M5 (container verification pending)
+
+- Added `README.md` with Compose and local startup, configuration, API reference, and a 60-second demo. Updated `frontend/index.html` for the favicon and `frontend/src/components/{Modal,MicModal}.tsx` for typed-note focus. Fixed history re-extraction date anchoring in `backend/app/routes.py` and added its regression test to `backend/tests/test_extractor.py`.
+- Verified a clean `npm ci`, the production build, all 24 backend tests, and HTTP 200 for the frontend and proxied health endpoint on port 3000 using Vite preview and FastAPI. Chrome mobile emulation covered the four real demo extracts, reset, persistence in Voice History, filter and order flows, WhatsApp draft links, promises, language switching, and typed history edit/delete.
+- Restarted the actual local FastAPI process against the same isolated SQLite file. Notes, Shadow Shelf, promises, and restock responses matched exactly before and after the restart, including the browser-created note and confirmed order.
+- The Docker binary is unavailable here, and the registered Ubuntu WSL distribution cannot attach its missing virtual disk. Both Compose commands were attempted. Full container build, Nginx runtime, and Compose restart verification remain open. Five checkpoints are local because `main` has no configured remote.
