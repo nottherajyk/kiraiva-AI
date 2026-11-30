@@ -10,12 +10,16 @@ import { Modal } from './components/Modal'
 import { copy, languages } from './i18n/strings'
 import type { CopyKey, Demo } from './i18n/strings'
 import { HomePage } from './pages/HomePage'
-import type { Extraction, Intent, Language, Mode, NoteInput, Page } from './types'
+import { HistoryPage } from './pages/HistoryPage'
+import { PromisesPage } from './pages/PromisesPage'
+import { RestockPage } from './pages/RestockPage'
+import { ShadowShelfPage } from './pages/ShadowShelfPage'
+import type { Extraction, Intent, Language, Mode, Note, NoteInput, Page } from './types'
 
 type Overlay =
   | { kind: 'demo' | 'reset' }
-  | { kind: 'capture'; input: NoteInput; autoFocus?: boolean }
-  | { kind: 'review'; extraction: Extraction; demo?: Demo }
+  | { kind: 'capture'; input: NoteInput; autoFocus?: boolean; noteId?: number }
+  | { kind: 'review'; extraction: Extraction; demo?: Demo; noteId?: number }
 
 const pages: Page[] = ['home', 'shadow', 'promises', 'restock', 'history']
 
@@ -89,14 +93,14 @@ export function App() {
     if (message) setNotice(message)
   }
 
-  const analyze = async (input: NoteInput, demo?: Demo) => {
+  const analyze = async (input: NoteInput, demo?: Demo, noteId?: number) => {
     if (busy) return
     setBusy(true)
     setError(false)
     try {
       const extraction = await api.extract(input)
       setMode(extraction.extraction_mode)
-      setOverlay({ kind: 'review', extraction, demo })
+      setOverlay({ kind: 'review', extraction, demo, noteId })
     } catch {
       setError(true)
     } finally {
@@ -110,14 +114,26 @@ export function App() {
     void analyze(input, demo)
   }
 
-  const save = async (extraction: Extraction, intents: Intent[]) => {
+  const edit = (note: Note) => {
+    setError(false)
+    setOverlay({
+      kind: 'review',
+      noteId: note.id,
+      extraction: {
+        client_note_id: note.client_note_id, transcript: note.transcript, language: note.language,
+        extraction_mode: mode ?? 'local_rule_engine', intents: note.intents, clarifications: [],
+      },
+    })
+  }
+
+  const save = async (extraction: Extraction, intents: Intent[], noteId?: number) => {
     if (busy) return
     setBusy(true)
     setError(false)
     try {
-      await api.commit({
-        client_note_id: extraction.client_note_id, transcript: extraction.transcript, language: extraction.language, intents,
-      })
+      const content = { transcript: extraction.transcript, language: extraction.language, intents }
+      if (noteId !== undefined) await api.updateNote(noteId, content)
+      else await api.commit({ ...content, client_note_id: extraction.client_note_id })
       close()
       changed('saved')
     } catch {
@@ -145,9 +161,11 @@ export function App() {
     <Header language={language} onLanguage={setLanguage} onDemo={() => setOverlay({ kind: 'demo' })}
       onHistory={() => navigate('history')} onHome={() => navigate('home')} />
     <main className="page-content">
-      {page === 'home'
-        ? <HomePage language={language} revision={revision} mode={mode} onSpeak={capture} onNavigate={navigate} />
-        : <div className="page-heading"><h1>{t[page]}</h1></div>}
+      {page === 'home' && <HomePage language={language} revision={revision} mode={mode} onSpeak={capture} onNavigate={navigate} />}
+      {page === 'shadow' && <ShadowShelfPage language={language} revision={revision} onChanged={changed} />}
+      {page === 'promises' && <PromisesPage language={language} revision={revision} onChanged={changed} />}
+      {page === 'restock' && <RestockPage language={language} revision={revision} onChanged={changed} />}
+      {page === 'history' && <HistoryPage language={language} revision={revision} onChanged={changed} onEdit={edit} />}
     </main>
     <BottomNav page={page} language={language} onNavigate={navigate} onSpeak={() => capture()} />
     {notice && <div className="toast" role="status"><CheckCircle2 size={21} />{t[notice]}</div>}
@@ -162,13 +180,15 @@ export function App() {
       </div>
     </Modal>}
     {overlay?.kind === 'capture' && <MicModal key={overlay.input.client_note_id} language={language} input={overlay.input}
-      autoFocus={overlay.autoFocus} busy={busy} error={error} onAnalyze={(input, demo) => void analyze(input, demo)} onClose={close} />}
+      autoFocus={overlay.autoFocus} busy={busy} error={error}
+      onAnalyze={(input, demo) => void analyze(input, demo, overlay.noteId)} onClose={close} />}
     {overlay?.kind === 'review' && <ConfirmModal language={language} extraction={overlay.extraction} demo={overlay.demo}
-      busy={busy} error={error} onSave={intents => void save(overlay.extraction, intents)} onClose={close}
+      editing={overlay.noteId !== undefined} busy={busy} error={error}
+      onSave={intents => void save(overlay.extraction, intents, overlay.noteId)} onClose={close}
       onAgain={() => {
         const { client_note_id, transcript, language } = overlay.extraction
         setError(false)
-        setOverlay({ kind: 'capture', input: { client_note_id, transcript, language }, autoFocus: true })
+        setOverlay({ kind: 'capture', input: { client_note_id, transcript, language }, autoFocus: true, noteId: overlay.noteId })
       }} />}
   </div>
 }

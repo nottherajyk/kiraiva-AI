@@ -42,7 +42,7 @@ export function ConfirmModal({ language, extraction, demo, editing, busy, error,
   return (
     <Modal title={t.reviewTitle} language={language} onClose={onClose} busy={busy}>
       <div className="review-source">
-        <span className="badge">{demo ? t.demoSimulation : t[extraction.extraction_mode]}</span>
+        {(demo || !editing) && <span className="badge">{demo ? t.demoSimulation : t[extraction.extraction_mode]}</span>}
         <p><strong>{t.original}</strong></p>
         <blockquote>{extraction.transcript}</blockquote>
       </div>

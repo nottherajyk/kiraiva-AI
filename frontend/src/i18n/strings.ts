@@ -57,7 +57,7 @@ const en = {
   confirmSent: 'Mark order as sent', orderSaved: 'Order marked as sent.',
   historyIntro: 'Revisit the notes and actions you saved.', edit: 'Edit', delete: 'Delete',
   deleteNote: 'Delete note', deleteConfirm: 'Delete this note and its linked requests and promises?',
-  deleted: 'Note deleted.', extractAgain: 'Re-extract actions', linkedActions: 'Linked actions', noActions: 'Transcript only',
+  deleted: 'Note deleted.', extractAgain: 'Edit transcript', linkedActions: 'Linked actions', noActions: 'Transcript only',
 }
 
 type Copy = Record<keyof typeof en, string>
@@ -120,7 +120,7 @@ const hinglish: Copy = {
   confirmSent: 'Order bhejna pakka karein', orderSaved: 'Order bheja hua mark ho gaya.',
   historyIntro: 'Save kiye note aur unke actions dekhein.', edit: 'Badlein', delete: 'Hatayein',
   deleteNote: 'Note hatayein', deleteConfirm: 'Is note aur iski maangein aur vaade hatayein?',
-  deleted: 'Note hat gaya.', extractAgain: 'Actions phir nikalein', linkedActions: 'Jude hue actions', noActions: 'Sirf note',
+  deleted: 'Note hat gaya.', extractAgain: 'Note ka text badlein', linkedActions: 'Jude hue actions', noActions: 'Sirf note',
 }
 
 const hi: Copy = {
@@ -180,7 +180,7 @@ const hi: Copy = {
   confirmSent: 'ऑर्डर भेजना पक्का करें', orderSaved: 'ऑर्डर भेजना दर्ज हो गया।',
   historyIntro: 'अपने सेव किए नोट और उनसे जुड़े काम देखें।', edit: 'बदलें', delete: 'हटाएँ',
   deleteNote: 'नोट हटाएँ', deleteConfirm: 'यह नोट और इससे जुड़ी माँगें और वादे हटाएँ?',
-  deleted: 'नोट हट गया।', extractAgain: 'काम फिर से निकालें', linkedActions: 'जुड़े हुए काम', noActions: 'सिर्फ़ नोट',
+  deleted: 'नोट हट गया।', extractAgain: 'नोट का टेक्स्ट बदलें', linkedActions: 'जुड़े हुए काम', noActions: 'सिर्फ़ नोट',
 }
 
 const bn: Copy = {
@@ -240,7 +240,7 @@ const bn: Copy = {
   confirmSent: 'অর্ডার পাঠানো নিশ্চিত করুন', orderSaved: 'অর্ডার পাঠানো হয়েছে বলে রাখা হলো।',
   historyIntro: 'সংরক্ষিত নোট ও তাদের কাজগুলো দেখুন।', edit: 'বদলান', delete: 'মুছুন',
   deleteNote: 'নোট মুছুন', deleteConfirm: 'এই নোট এবং এর সাথে যুক্ত চাহিদা ও প্রতিশ্রুতি মুছবেন?',
-  deleted: 'নোট মুছে গেছে।', extractAgain: 'কাজ আবার বের করুন', linkedActions: 'যুক্ত কাজ', noActions: 'শুধু নোট',
+  deleted: 'নোট মুছে গেছে।', extractAgain: 'নোটের লেখা বদলান', linkedActions: 'যুক্ত কাজ', noActions: 'শুধু নোট',
 }
 
 export const copy = { en, hi, bn, hinglish }

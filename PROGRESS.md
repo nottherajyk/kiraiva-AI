@@ -3,12 +3,12 @@
 - [x] M1 — Repo Scaffold & Docker Plumbing
 - [x] M2 — Backend DB, Hybrid Extractor, Seed & Tests
 - [x] M3 — Frontend Shell, i18n, Home & Voice Capture/Confirm Flow
-- [ ] M4 — Shadow Shelf, Promises, Smart Restock & Voice History
+- [x] M4 — Shadow Shelf, Promises, Smart Restock & Voice History
 - [ ] M5 — Polish, README & Full Docker E2E Verification
 
 ## Next Exact Step
 
-Build the Shadow Shelf, Promise Memory, Smart Restock, and Voice History pages against the existing typed API client.
+Write the runbook and demo script, then verify browser flows and SQLite persistence using Compose or the closest available local runtime.
 
 ## Milestone notes
 
@@ -30,3 +30,8 @@ Initial workspace inspection found no files, Git metadata, or Docker command on 
 
 - Created `frontend/src/App.tsx`, `types.ts`, `api/{client,useResource}.ts`, `i18n/strings.ts`, `pages/HomePage.tsx`, and the shell, dialog, resource, demo, microphone, and review components. Updated `main.tsx` and `styles.css`.
 - Verified `cd frontend; npm run build`, including the TypeScript check. Demo buttons call the real extraction endpoint. Recording starts only from the dedicated button and typed notes remain available without speech recognition.
+
+### M4
+
+- Created `pages/{ShadowShelfPage,PromisesPage,RestockPage,HistoryPage}.tsx` and `components/WhatsAppModal.tsx` under `frontend/src/`. Wired navigation, history edits, shared refresh state, styles, and localized labels in the app shell.
+- Verified `cd frontend; npm run build`. Order generation checks the selected quantities and units. Opening a WhatsApp draft requires an explicit click and sending confirmation is a separate record update.

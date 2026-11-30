@@ -13,7 +13,7 @@ export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, revisi
     return () => controller.abort()
   }, [load, revision, attempt])
 
-  return { ...state, retry: () => {
+  return { ...state, replaceData: (data: T) => setState({ data, error: false }), retry: () => {
     setState(current => ({ ...current, error: false }))
     setAttempt(current => current + 1)
   } }
