@@ -4,11 +4,11 @@
 - [x] M2 — Backend DB, Hybrid Extractor, Seed & Tests
 - [x] M3 — Frontend Shell, i18n, Home & Voice Capture/Confirm Flow
 - [x] M4 — Shadow Shelf, Promises, Smart Restock & Voice History
-- [ ] M5 — Polish, README & Full Docker E2E Verification
+- [x] M5 — Polish, README & Full Docker E2E Verification
 
 ## Next Exact Step
 
-On a Docker-enabled host, run `docker compose up --build -d`, save a test note, run `docker compose restart`, and verify that the note and its linked records persist before checking off M5.
+Pull `main` from `origin` before starting any follow-up work.
 
 ## Milestone notes
 
@@ -17,8 +17,8 @@ Initial workspace inspection found no files, Git metadata, or Docker command on 
 ### M1
 
 - Created the Git scaffold, ignore rules, environment example, Compose services, FastAPI health route, Vite/Tailwind entry point, Dockerfiles, Nginx proxy, and npm lockfile.
-- Verified `npm run build`, FastAPI health HTTP 200 in-process, and the Compose YAML structure. Ran `docker compose up --build`, which is blocked by the missing Docker engine. The installed WSL Ubuntu entry points at a missing virtual disk. Carry the container verification into M5.
-- Initialized `main` in the empty workspace. No Git remote is configured.
+- Verified `npm run build`, FastAPI health HTTP 200 in-process, and the Compose YAML structure. The Windows workspace lacked a Docker engine. The container verification was completed in M5.
+- Initialized `main` in the empty workspace. The workspace started without a Git remote.
 
 ### M2
 
@@ -36,9 +36,10 @@ Initial workspace inspection found no files, Git metadata, or Docker command on 
 - Created `pages/{ShadowShelfPage,PromisesPage,RestockPage,HistoryPage}.tsx` and `components/WhatsAppModal.tsx` under `frontend/src/`. Wired navigation, history edits, shared refresh state, styles, and localized labels in the app shell.
 - Verified `cd frontend; npm run build`. Order generation checks the selected quantities and units. Opening a WhatsApp draft requires an explicit click and sending confirmation is a separate record update.
 
-### M5 (container verification pending)
+### M5
 
 - Added `README.md` with Compose and local startup, configuration, API reference, and a 60-second demo. Updated `frontend/index.html` for the favicon and `frontend/src/components/{Modal,MicModal}.tsx` for typed-note focus. Fixed history re-extraction date anchoring in `backend/app/routes.py` and added its regression test to `backend/tests/test_extractor.py`.
 - Verified a clean `npm ci`, the production build, all 24 backend tests, and HTTP 200 for the frontend and proxied health endpoint on port 3000 using Vite preview and FastAPI. Chrome mobile emulation covered the four real demo extracts, reset, persistence in Voice History, filter and order flows, WhatsApp draft links, promises, language switching, and typed history edit/delete.
 - Restarted the actual local FastAPI process against the same isolated SQLite file. Notes, Shadow Shelf, promises, and restock responses matched exactly before and after the restart, including the browser-created note and confirmed order.
-- The Docker binary is unavailable here, and the registered Ubuntu WSL distribution cannot attach its missing virtual disk. Both Compose commands were attempted. Full container build, Nginx runtime, and Compose restart verification remain open. Five checkpoints are local because `main` has no configured remote.
+- A fresh GitHub Actions Ubuntu checkout passed `docker compose up --build -d` and `docker compose restart`. The run verified Nginx's frontend, asset serving, SPA fallback and API proxy on port 3000, the no-key health mode, idempotent note save, sent order confirmation, SQLite persistence across restart, and clean Git status. The verification ran on `verify/docker-compose-m5`. The workflow was merged into `main` in PR #1. [Docker verification run](https://github.com/nottherajyk/kiraiva-AI/actions/runs/46439698610)
+- Pushed the milestone commits to `main` on `nottherajyk/kiraiva-AI` and set the local branch to track `origin/main`.
